@@ -1,11 +1,11 @@
-import { Request, Response } from "express"
+import e, { NextFunction, Request, Response } from "express"
 import { postService } from "./post.service"
 import { PostStatus } from "../../../generated/prisma/enums"
 import paginationSortingHelper from "../../helpers/paginationSortingHelper"
 import { UserRole } from "../../middlewares/auth"
 
 
-const createPost  = async(req:Request,res:Response)=>{
+const createPost  = async(req:Request,res:Response, next:NextFunction)=>{
    try{
     const user = req.user
     if(!user){
@@ -13,18 +13,11 @@ const createPost  = async(req:Request,res:Response)=>{
         error: "Unauthorized",
     })
     }
-    console.log("BODY:", req.body);
     const result = await postService.createPost(req.body, user.id as string);
     res.status(201).json(result)
-   }catch (error: any) {
-  console.log("FULL ERROR:", error); // 👈 MUST
-
-  res.status(400).json({
-    error: "post creation failed",
-    message: error.message,   // 👈 this is key
-    meta: error.meta || null  // optional
-  });
-}
+    }catch (e) {
+        next(e)
+    }
 }
 
 //* get posts
@@ -97,7 +90,7 @@ const getMyPosts = async(req:Request, res:Response)=>{
 }
 
 //* update a post
-const updatePost = async(req:Request, res:Response)=>{
+const updatePost = async(req:Request, res:Response, next:NextFunction)=>{
     try{
         const user = req.user;
         if(!user){
@@ -110,10 +103,7 @@ const updatePost = async(req:Request, res:Response)=>{
         res.status(200).json(result)
 
     }catch(e){
-        res.status(400).json({
-            error: "post update failed",
-            details: e
-        })
+        next(e)
     }
 }
 
